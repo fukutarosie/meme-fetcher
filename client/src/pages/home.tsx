@@ -22,6 +22,8 @@ export default function Home() {
 
   const dateString = format(currentDate, "yyyy-MM-dd");
   const displayDate = format(currentDate, "EEEE, MMMM d, yyyy");
+  const startDate = new Date(2025, 10, 1); // November 1st, 2025
+  const dateRangeText = `${format(startDate, "MMMM do, yyyy")} to ${format(currentDate, "MMMM do, yyyy")}`;
 
   const { data: moodEntry, isLoading } = useQuery<MoodEntry>({
     queryKey: ["mood", dateString],
@@ -153,7 +155,10 @@ export default function Home() {
           </Button>
         </div>
 
-        <div className="text-center">
+        <div className="text-center space-y-3">
+          <p className="text-sm text-muted-foreground tracking-wide" data-testid="text-date-range">
+            {dateRangeText}
+          </p>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-medium tracking-tight text-foreground leading-tight" data-testid="text-current-date">
             {displayDate}
           </h1>
