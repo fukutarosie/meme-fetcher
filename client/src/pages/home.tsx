@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Loader2, Check, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Loader2, Check, X, Sparkles, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -267,7 +267,10 @@ export default function Home() {
   if (isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <div className="animate-pulse text-muted-foreground flex items-center gap-3">
+          <Sparkles className="h-5 w-5" />
+          <span>Loading your journal...</span>
+        </div>
       </div>
     );
   }
@@ -276,35 +279,46 @@ export default function Home() {
   const selectedMeme = selectedMemeIndex !== null ? memes[selectedMemeIndex] : null;
 
   return (
-    <div className="min-h-screen flex flex-col p-6">
-      <div className="w-full max-w-4xl mx-auto space-y-8 animate-fade-in">
+    <div className="min-h-screen flex flex-col px-6 py-12 md:py-16">
+      <div className="w-full max-w-3xl mx-auto space-y-12 animate-fade-in">
         
-        {/* PRIMARY: Single Day Calendar Hero */}
-        <div className="bg-card/80 backdrop-blur-sm rounded-3xl border border-border/50 shadow-2xl p-8 md:p-12">
+        {/* PRIMARY: Single Day Calendar Hero - Ghibli Cozy Style */}
+        <div 
+          className="ghibli-card rounded-[2rem] p-10 md:p-16 transition-all duration-250"
+          style={{
+            animation: 'fade-in 0.25s ease-out, scale-in 0.2s ease-out'
+          }}
+        >
           
-          {/* Date Range Context */}
-          <p className="text-sm text-muted-foreground text-center tracking-wide mb-6" data-testid="text-date-range">
+          {/* Date Range Context - Subtle */}
+          <p 
+            className="text-sm text-muted-foreground/70 text-center tracking-widest uppercase mb-10 font-light" 
+            data-testid="text-date-range"
+          >
             {dateRangeText}
           </p>
 
-          {/* Navigation Controls */}
-          <div className="flex justify-center gap-3 mb-8">
+          {/* Soft Divider */}
+          <div className="ghibli-divider mb-10" />
+
+          {/* Navigation Controls - Soft & Rounded */}
+          <div className="flex justify-center gap-4 mb-12">
             <Button
               variant="outline"
               onClick={goToPreviousDay}
               disabled={isAtStartDate}
-              className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="gap-2 px-6 py-3 rounded-full border-border/40 bg-card/50 hover:bg-accent/60 hover:scale-[1.02] disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
               data-testid="button-prev-day"
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous Day
+              <span className="hidden sm:inline">Previous</span>
             </Button>
 
             <Button
               variant="outline"
               onClick={goToToday}
               disabled={isAtToday}
-              className="px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-6 py-3 rounded-full border-border/40 bg-card/50 hover:bg-accent/60 hover:scale-[1.02] disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
               data-testid="button-today"
             >
               Today
@@ -314,73 +328,95 @@ export default function Home() {
               variant="outline"
               onClick={goToNextDay}
               disabled={isAtToday}
-              className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="gap-2 px-6 py-3 rounded-full border-border/40 bg-card/50 hover:bg-accent/60 hover:scale-[1.02] disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
               data-testid="button-next-day"
             >
-              Next Day
+              <span className="hidden sm:inline">Next</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
 
-          {/* Main Date Display - Hero */}
-          <div className="text-center space-y-2">
-            <p className="text-2xl md:text-3xl font-light text-muted-foreground tracking-wide">
+          {/* Main Date Display - Hero with Warmth */}
+          <div className="text-center space-y-4">
+            <p className="text-xl md:text-2xl font-light text-muted-foreground/80 tracking-[0.2em] uppercase">
               {dayOfWeek}
             </p>
             <h1 
-              className="text-6xl md:text-7xl lg:text-8xl font-serif font-medium tracking-tight text-foreground leading-none"
+              className="text-7xl md:text-8xl lg:text-9xl font-serif font-medium tracking-tight text-foreground leading-none py-4"
+              style={{ 
+                textShadow: '0 4px 12px rgba(139, 119, 101, 0.1)',
+                animation: 'scale-in 0.2s ease-out'
+              }}
               data-testid="text-current-date"
             >
               {monthDay}
             </h1>
-            <p className="text-xl md:text-2xl font-light text-muted-foreground">
+            <p className="text-lg md:text-xl font-light text-muted-foreground/70 tracking-widest">
               {year}
             </p>
           </div>
+
+          {/* Soft Divider */}
+          <div className="ghibli-divider mt-10" />
         </div>
 
-        {/* SECONDARY: Mood Card */}
-        <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4 max-w-md mx-auto">
-          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
-            Daily Mood
-          </h3>
+        {/* SECONDARY: Mood Card - Pastel & Cozy */}
+        <div 
+          className="ghibli-card rounded-[1.5rem] p-8 md:p-10 space-y-6 max-w-sm mx-auto ghibli-hover"
+          style={{ animation: 'fade-in 0.25s ease-out 0.1s backwards' }}
+        >
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Heart className="h-4 w-4 text-primary/60" />
+            <h3 className="text-xs font-medium text-muted-foreground/80 uppercase tracking-[0.25em]">
+              Daily Mood
+            </h3>
+            <Heart className="h-4 w-4 text-primary/60" />
+          </div>
           
           {mood?.moodDescription ? (
-            <div className="space-y-4">
-              <div className="text-center">
-                <p className="text-2xl font-medium text-foreground" data-testid="text-mood-description">
+            <div className="space-y-6">
+              <div className="text-center py-2">
+                <p 
+                  className="text-3xl font-medium text-foreground" 
+                  data-testid="text-mood-description"
+                  style={{ animation: 'scale-in 0.2s ease-out' }}
+                >
                   {mood.moodDescription}
                 </p>
               </div>
-              <div className="flex justify-center gap-4">
+              
+              {/* Soft Divider */}
+              <div className="ghibli-divider" />
+              
+              <div className="flex justify-center gap-6 pt-2">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={openMoodDialog}
-                  className="gap-1.5 text-muted-foreground hover:text-foreground"
+                  className="gap-2 text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-full px-5 transition-all duration-200"
                   data-testid="button-edit-mood"
                 >
-                  <Pencil className="h-3 w-3" />
+                  <Pencil className="h-3.5 w-3.5" />
                   Edit
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsDeleteDialogOpen(true)}
-                  className="gap-1.5 text-destructive hover:text-destructive/80"
+                  className="gap-2 text-destructive/70 hover:text-destructive hover:bg-destructive/10 rounded-full px-5 transition-all duration-200"
                   data-testid="button-delete-mood"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-3.5 w-3.5" />
                   Delete
                 </Button>
               </div>
             </div>
           ) : (
-            <div className="text-center">
+            <div className="text-center py-4">
               <Button
                 variant="secondary"
                 onClick={openMoodDialog}
-                className="gap-2"
+                className="gap-2 rounded-full px-8 py-6 bg-secondary/80 hover:bg-secondary hover:scale-[1.02] transition-all duration-200 shadow-sm"
                 data-testid="button-set-mood"
               >
                 <Plus className="h-4 w-4" />
@@ -390,46 +426,69 @@ export default function Home() {
           )}
         </div>
 
-        {/* Saved Meme Display - Shows when meme is already saved */}
+        {/* Saved Meme Display - Warm & Inviting */}
         {mood?.selectedMemeUrl && !isSelectingMeme && (
-          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4">
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
-              Today's Meme
-            </h3>
-            <div className="flex justify-center">
+          <div 
+            className="ghibli-card rounded-[1.5rem] p-8 md:p-10 space-y-6"
+            style={{ animation: 'fade-in 0.25s ease-out 0.15s backwards' }}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary/60" />
+              <h3 className="text-xs font-medium text-muted-foreground/80 uppercase tracking-[0.25em]">
+                Today's Meme
+              </h3>
+              <Sparkles className="h-4 w-4 text-primary/60" />
+            </div>
+            
+            <div className="flex justify-center pt-2">
               <img
                 src={mood.selectedMemeUrl}
                 alt="Selected meme"
-                className="max-w-full max-h-[400px] rounded-lg object-contain shadow-lg"
+                className="max-w-full max-h-[400px] rounded-2xl object-contain shadow-lg"
+                style={{ 
+                  boxShadow: '0 8px 32px rgba(139, 119, 101, 0.15), 0 4px 16px rgba(255, 182, 193, 0.1)',
+                  animation: 'scale-in 0.2s ease-out'
+                }}
                 data-testid="saved-meme-image"
               />
             </div>
-            <div className="flex justify-center">
+            
+            {/* Soft Divider */}
+            <div className="ghibli-divider" />
+            
+            <div className="flex justify-center pt-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={openMemeSelector}
-                className="gap-1.5"
+                className="gap-2 rounded-full px-6 border-border/40 hover:bg-accent/50 hover:scale-[1.02] transition-all duration-200"
                 data-testid="button-change-meme"
               >
-                <Pencil className="h-3 w-3" />
+                <Pencil className="h-3.5 w-3.5" />
                 Change Meme
               </Button>
             </div>
           </div>
         )}
 
-        {/* Choose Meme Button - Shows when mood is set but no meme selected yet */}
+        {/* Choose Meme Button - Soft Invitation */}
         {mood?.moodDescription && !mood?.selectedMemeUrl && !isSelectingMeme && (
-          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4 max-w-md mx-auto">
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
-              Choose a Meme
-            </h3>
-            <div className="text-center">
+          <div 
+            className="ghibli-card rounded-[1.5rem] p-8 md:p-10 space-y-6 max-w-sm mx-auto ghibli-hover"
+            style={{ animation: 'fade-in 0.25s ease-out 0.15s backwards' }}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary/60" />
+              <h3 className="text-xs font-medium text-muted-foreground/80 uppercase tracking-[0.25em]">
+                Choose a Meme
+              </h3>
+              <Sparkles className="h-4 w-4 text-primary/60" />
+            </div>
+            <div className="text-center py-4">
               <Button
                 variant="secondary"
                 onClick={openMemeSelector}
-                className="gap-2"
+                className="gap-2 rounded-full px-8 py-6 bg-accent/80 hover:bg-accent hover:scale-[1.02] transition-all duration-200 shadow-sm"
                 data-testid="button-choose-meme"
               >
                 <Plus className="h-4 w-4" />
@@ -439,19 +498,26 @@ export default function Home() {
           </div>
         )}
 
-        {/* Meme Selector - Shows when actively selecting a meme */}
+        {/* Meme Selector - Cozy Browse Experience */}
         {mood?.moodDescription && isSelectingMeme && (
-          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-6">
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
-              Select a Meme for "{mood.moodDescription}"
-            </h3>
+          <div 
+            className="ghibli-card rounded-[1.5rem] p-8 md:p-10 space-y-8"
+            style={{ animation: 'fade-in 0.25s ease-out' }}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary/60" />
+              <h3 className="text-xs font-medium text-muted-foreground/80 uppercase tracking-[0.25em]">
+                Select a Meme for "{mood.moodDescription}"
+              </h3>
+              <Sparkles className="h-4 w-4 text-primary/60" />
+            </div>
             
             {isMemesLoading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary/50" />
               </div>
             ) : memes.length > 0 ? (
-              <div className="space-y-6">
+              <div className="space-y-8">
                 {/* Horizontal Scrolling Carousel */}
                 <div className="relative">
                   {/* Left scroll button */}
@@ -459,16 +525,16 @@ export default function Home() {
                     variant="outline"
                     size="icon"
                     onClick={() => scrollCarousel('left')}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-background/90 shadow-md border-border/50"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-card/95 shadow-md border-border/40 hover:bg-accent/60 hover:scale-105 transition-all duration-200"
                     data-testid="button-carousel-left"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-5 w-5" />
                   </Button>
 
                   {/* Carousel container */}
                   <div
                     ref={carouselRef}
-                    className="flex gap-3 overflow-x-auto scrollbar-hide px-10 py-2 scroll-smooth"
+                    className="flex gap-4 overflow-x-auto scrollbar-hide px-14 py-4 scroll-smooth"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                   >
                     {memes.map((meme, index) => (
@@ -476,18 +542,21 @@ export default function Home() {
                         key={index}
                         onClick={() => setSelectedMemeIndex(index)}
                         className={`
-                          flex-shrink-0 rounded-lg overflow-hidden transition-all duration-200
+                          flex-shrink-0 rounded-xl overflow-hidden transition-all duration-250
                           ${selectedMemeIndex === index 
-                            ? 'ring-4 ring-primary ring-offset-2 ring-offset-background scale-105 shadow-lg' 
-                            : 'ring-1 ring-border/30 hover:ring-2 hover:ring-primary/50 hover:scale-102'
+                            ? 'ring-4 ring-primary/80 ring-offset-4 ring-offset-background scale-105 shadow-xl' 
+                            : 'ring-2 ring-border/30 hover:ring-primary/40 hover:scale-[1.02] shadow-md'
                           }
                         `}
+                        style={{
+                          animation: `fade-in 0.25s ease-out ${index * 0.03}s backwards`
+                        }}
                         data-testid={`meme-thumbnail-${index}`}
                       >
                         <img
                           src={meme.url}
                           alt={meme.description || `Meme ${index + 1}`}
-                          className="w-20 h-20 object-cover"
+                          className="w-24 h-24 object-cover"
                           loading="lazy"
                         />
                       </button>
@@ -499,45 +568,52 @@ export default function Home() {
                     variant="outline"
                     size="icon"
                     onClick={() => scrollCarousel('right')}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-background/90 shadow-md border-border/50"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-card/95 shadow-md border-border/40 hover:bg-accent/60 hover:scale-105 transition-all duration-200"
                     data-testid="button-carousel-right"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-5 w-5" />
                   </Button>
                 </div>
 
                 {/* Selection indicator text */}
-                <p className="text-xs text-muted-foreground text-center">
+                <p className="text-sm text-muted-foreground/70 text-center font-light">
                   {selectedMemeIndex !== null 
-                    ? `Selected meme ${selectedMemeIndex + 1} of ${memes.length}` 
-                    : 'Click a thumbnail to select'}
+                    ? `Selected ${selectedMemeIndex + 1} of ${memes.length}` 
+                    : 'Tap a thumbnail to select'}
                 </p>
 
                 {/* Full-size Preview Area */}
                 {selectedMeme && (
-                  <div className="bg-background/50 rounded-xl border border-border/30 p-4 space-y-3">
+                  <div 
+                    className="bg-accent/30 rounded-2xl border border-border/20 p-6 space-y-4"
+                    style={{ animation: 'scale-in 0.2s ease-out' }}
+                  >
                     <div className="flex justify-center">
                       <img
                         src={selectedMeme.url}
                         alt={selectedMeme.description || 'Selected meme'}
-                        className="max-w-full max-h-[400px] rounded-lg object-contain shadow-lg"
+                        className="max-w-full max-h-[400px] rounded-xl object-contain shadow-lg"
+                        style={{ boxShadow: '0 8px 32px rgba(139, 119, 101, 0.15)' }}
                         data-testid="meme-preview"
                       />
                     </div>
                     {selectedMeme.description && (
-                      <p className="text-sm text-muted-foreground text-center italic" data-testid="meme-description">
+                      <p className="text-sm text-muted-foreground/70 text-center italic font-light" data-testid="meme-description">
                         {selectedMeme.description}
                       </p>
                     )}
                   </div>
                 )}
 
+                {/* Soft Divider */}
+                <div className="ghibli-divider" />
+
                 {/* Confirm and Cancel Buttons */}
-                <div className="flex justify-center gap-4 pt-4 border-t border-border/30">
+                <div className="flex justify-center gap-5 pt-2">
                   <Button
                     variant="outline"
                     onClick={handleCancelMemeSelection}
-                    className="gap-2 px-6"
+                    className="gap-2 px-8 py-5 rounded-full border-border/40 hover:bg-muted/50 hover:scale-[1.02] transition-all duration-200"
                     data-testid="button-cancel-meme"
                   >
                     <X className="h-4 w-4" />
@@ -546,7 +622,7 @@ export default function Home() {
                   <Button
                     onClick={handleConfirmMeme}
                     disabled={selectedMemeIndex === null || saveMemeMutation.isPending}
-                    className="gap-2 px-6"
+                    className="gap-2 px-8 py-5 rounded-full hover:scale-[1.02] disabled:opacity-40 transition-all duration-200 shadow-sm"
                     data-testid="button-confirm-meme"
                   >
                     <Check className="h-4 w-4" />
@@ -555,15 +631,15 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
-                <p className="text-center text-muted-foreground py-4">
+              <div className="space-y-6 py-4">
+                <p className="text-center text-muted-foreground/70 py-4 font-light">
                   No memes found for this mood
                 </p>
                 <div className="flex justify-center">
                   <Button
                     variant="outline"
                     onClick={handleCancelMemeSelection}
-                    className="gap-2"
+                    className="gap-2 rounded-full px-8 border-border/40 hover:bg-muted/50 transition-all duration-200"
                     data-testid="button-cancel-meme-empty"
                   >
                     <X className="h-4 w-4" />
@@ -576,20 +652,25 @@ export default function Home() {
         )}
       </div>
 
-      {/* Delete Confirmation Dialog */}
+      {/* Delete Confirmation Dialog - Soft Style */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl border-border/40">
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to delete this mood?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will remove your mood entry for {displayDate}. This action cannot be undone.
+            <AlertDialogTitle className="text-center font-medium">Delete this mood?</AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-muted-foreground/80">
+              This will remove your entry for {displayDate}. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="gap-3 sm:gap-3 pt-4">
+            <AlertDialogCancel 
+              className="rounded-full px-6"
+              data-testid="button-cancel-delete"
+            >
+              Keep it
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteMood}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="rounded-full px-6 bg-destructive/90 text-destructive-foreground hover:bg-destructive"
               data-testid="button-confirm-delete"
             >
               {deleteMoodMutation.isPending ? "Deleting..." : "Delete"}
@@ -598,39 +679,40 @@ export default function Home() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Mood Dialog with Text Input */}
+      {/* Mood Dialog - Cozy Input Experience */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-serif text-center">
-              How are you feeling today?
+        <DialogContent className="sm:max-w-md rounded-2xl border-border/40 p-8">
+          <DialogHeader className="space-y-3">
+            <DialogTitle className="text-2xl font-serif text-center font-medium">
+              How are you feeling?
             </DialogTitle>
-            <DialogDescription className="text-center">
-              Describe your mood in 1-20 characters
+            <DialogDescription className="text-center text-muted-foreground/80 font-light">
+              Describe your mood in a few words
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
+          <div className="space-y-5 py-6">
+            <div className="space-y-3">
               <Input
-                placeholder="e.g. Happy, Tired, Excited..."
+                placeholder="Happy, Peaceful, Curious..."
                 value={moodDescriptionInput}
                 onChange={(e) => setMoodDescriptionInput(e.target.value.slice(0, 20))}
                 maxLength={20}
-                className="text-center text-lg"
+                className="text-center text-lg py-6 rounded-xl border-border/40 bg-accent/30 focus:bg-card transition-colors duration-200"
                 data-testid="input-mood-description"
                 autoFocus
               />
-              <p className="text-xs text-muted-foreground text-center">
+              <p className="text-xs text-muted-foreground/60 text-center font-light">
                 {moodDescriptionInput.length}/20 characters
               </p>
             </div>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter className="gap-3 sm:gap-3 pt-2">
             <Button
               variant="outline"
               onClick={() => setIsDialogOpen(false)}
+              className="rounded-full px-6 border-border/40"
               data-testid="button-cancel-mood"
             >
               Cancel
@@ -638,6 +720,7 @@ export default function Home() {
             <Button
               onClick={handleSaveMood}
               disabled={saveMoodMutation.isPending || moodDescriptionInput.trim().length === 0}
+              className="rounded-full px-8"
               data-testid="button-save-mood"
             >
               {saveMoodMutation.isPending ? "Saving..." : "Save"}
