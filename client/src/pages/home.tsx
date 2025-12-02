@@ -1,23 +1,25 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import type { MoodEntry, InsertMoodEntry } from "@shared/schema";
-
-const MOODS = [
-  { emoji: "😊", label: "Amazing", value: "amazing", color: "from-green-400 to-emerald-500" },
-  { emoji: "🙂", label: "Good", value: "good", color: "from-blue-400 to-cyan-500" },
-  { emoji: "😐", label: "Okay", value: "okay", color: "from-yellow-400 to-amber-500" },
-  { emoji: "😔", label: "Low", value: "low", color: "from-orange-400 to-orange-600" },
-  { emoji: "😢", label: "Difficult", value: "difficult", color: "from-red-400 to-rose-600" },
-];
 
 export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [notes, setNotes] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [moodInput, setMoodInput] = useState("");
   const queryClient = useQueryClient();
 
   const dateString = format(currentDate, "yyyy-MM-dd");
@@ -29,7 +31,7 @@ export default function Home() {
   const isAtStartDate = format(currentDate, "yyyy-MM-dd") === format(startDate, "yyyy-MM-dd");
   const isAtToday = format(currentDate, "yyyy-MM-dd") === format(today, "yyyy-MM-dd");
 
-  const { data: moodEntry, isPending, isFetching } = useQuery<MoodEntry | null>({
+  const { data: moodEntry, isPending } = useQuery<MoodEntry | null>({
     queryKey: ["mood", dateString],
     queryFn: async () => {
       const response = await fetch(`/api/mood/${dateString}`);
@@ -42,6 +44,14 @@ export default function Home() {
       return response.json();
     },
   });
+
+  useEffect(() => {
+    if (moodEntry?.notes) {
+      setNotes(moodEntry.notes);
+    } else {
+      setNotes("");
+    }
+  }, [moodEntry]);
 
   const saveMoodMutation = useMutation({
     mutationFn: async (data: InsertMoodEntry) => {
@@ -57,6 +67,8 @@ export default function Home() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
+      setIsDialogOpen(false);
+      setMoodInput("");
       toast({
         title: "Saved",
         description: "Your mood has been recorded.",
@@ -71,10 +83,26 @@ export default function Home() {
     },
   });
 
-  const handleMoodSelect = (moodValue: string) => {
+  const handleSaveMood = () => {
+    if (!moodInput.trim()) {
+      toast({
+        title: "Please enter your mood",
+        description: "Mood cannot be empty.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (moodInput.length > 20) {
+      toast({
+        title: "Mood too long",
+        description: "Please keep your mood to 20 characters or less.",
+        variant: "destructive",
+      });
+      return;
+    }
     saveMoodMutation.mutate({
       date: dateString,
-      mood: moodValue,
+      mood: moodInput.trim(),
       notes: notes || moodEntry?.notes || "",
     });
   };
@@ -82,8 +110,8 @@ export default function Home() {
   const handleSaveNotes = () => {
     if (!moodEntry?.mood) {
       toast({
-        title: "Select a mood first",
-        description: "Please select how you're feeling before saving notes.",
+        title: "Set a mood first",
+        description: "Please set your mood before saving notes.",
         variant: "destructive",
       });
       return;
@@ -95,23 +123,25 @@ export default function Home() {
     });
   };
 
+  const openMoodDialog = () => {
+    setMoodInput(moodEntry?.mood || "");
+    setIsDialogOpen(true);
+  };
+
   const goToPreviousDay = () => {
     const prev = new Date(currentDate);
     prev.setDate(prev.getDate() - 1);
     setCurrentDate(prev);
-    setNotes("");
   };
 
   const goToNextDay = () => {
     const next = new Date(currentDate);
     next.setDate(next.getDate() + 1);
     setCurrentDate(next);
-    setNotes("");
   };
 
   const goToToday = () => {
     setCurrentDate(new Date());
-    setNotes("");
   };
 
   if (isPending) {
@@ -121,8 +151,6 @@ export default function Home() {
       </div>
     );
   }
-
-  const currentMood = MOODS.find(m => m.value === moodEntry?.mood);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
@@ -171,41 +199,39 @@ export default function Home() {
           </h1>
         </div>
 
-        <div className="space-y-6">
-          <h2 className="text-xl font-serif text-center text-muted-foreground">
-            How are you feeling today?
-          </h2>
-
-          <div className="grid grid-cols-5 gap-4">
-            {MOODS.map((mood) => (
-              <button
-                key={mood.value}
-                onClick={() => handleMoodSelect(mood.value)}
-                disabled={saveMoodMutation.isPending}
-                className={`
-                  relative group flex flex-col items-center gap-3 p-6 rounded-2xl
-                  transition-all duration-300 ease-out
-                  ${currentMood?.value === mood.value 
-                    ? `bg-gradient-to-br ${mood.color} shadow-lg scale-105` 
-                    : 'bg-card hover:bg-accent hover:scale-105 shadow-sm'
-                  }
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                `}
-                data-testid={`button-mood-${mood.value}`}
+        <div className="text-center space-y-6">
+          {moodEntry?.mood ? (
+            <div className="space-y-4">
+              <p className="text-lg text-muted-foreground">Today's mood</p>
+              <h2 
+                className="text-5xl md:text-6xl lg:text-7xl font-serif font-medium text-primary"
+                data-testid="text-mood-display"
               >
-                <span className={`text-5xl transition-transform ${
-                  currentMood?.value === mood.value ? 'scale-110' : 'group-hover:scale-110'
-                }`}>
-                  {mood.emoji}
-                </span>
-                <span className={`text-sm font-medium ${
-                  currentMood?.value === mood.value ? 'text-white' : 'text-foreground'
-                }`}>
-                  {mood.label}
-                </span>
-              </button>
-            ))}
-          </div>
+                {moodEntry.mood}
+              </h2>
+              <Button
+                variant="ghost"
+                onClick={openMoodDialog}
+                className="gap-2 text-muted-foreground hover:text-foreground"
+                data-testid="button-edit-mood"
+              >
+                <Pencil className="h-4 w-4" />
+                Edit mood
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-lg text-muted-foreground">No mood set for this day</p>
+              <Button
+                onClick={openMoodDialog}
+                className="gap-2 px-8 py-6 text-lg rounded-full bg-primary hover:bg-primary/90"
+                data-testid="button-set-mood"
+              >
+                <Plus className="h-5 w-5" />
+                Set Mood
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className="space-y-4 bg-card/50 backdrop-blur-sm p-8 rounded-3xl border border-border/50 shadow-xl">
@@ -215,14 +241,14 @@ export default function Home() {
           <Textarea
             id="notes"
             placeholder="What's on your mind? Any thoughts about your day..."
-            value={notes || moodEntry?.notes || ""}
+            value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="min-h-[200px] resize-none bg-background/50 border-border/50 focus:border-primary text-base leading-relaxed"
             data-testid="input-notes"
           />
           <Button
             onClick={handleSaveNotes}
-            disabled={saveMoodMutation.isPending || !notes}
+            disabled={saveMoodMutation.isPending || !notes || notes === moodEntry?.notes}
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
             data-testid="button-save-notes"
           >
@@ -230,6 +256,47 @@ export default function Home() {
           </Button>
         </div>
       </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-serif text-center">
+              How are you feeling today?
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Input
+                placeholder="Enter your mood"
+                value={moodInput}
+                onChange={(e) => setMoodInput(e.target.value.slice(0, 20))}
+                maxLength={20}
+                className="text-lg py-6 text-center"
+                data-testid="input-mood"
+              />
+              <p className="text-sm text-muted-foreground text-right">
+                {moodInput.length}/20 characters
+              </p>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setIsDialogOpen(false)}
+              data-testid="button-cancel-mood"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveMood}
+              disabled={saveMoodMutation.isPending || !moodInput.trim()}
+              data-testid="button-save-mood"
+            >
+              {saveMoodMutation.isPending ? "Saving..." : "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
