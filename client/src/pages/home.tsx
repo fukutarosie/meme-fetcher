@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,6 +24,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
 import type { Mood, InsertMood } from "@shared/schema";
+
+interface Meme {
+  url: string;
+  description: string;
+}
+
+interface MemesResponse {
+  memes: Meme[];
+}
 
 export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -58,6 +67,18 @@ export default function Home() {
     },
   });
 
+  const { data: memesData, isPending: isMemesLoading } = useQuery<MemesResponse>({
+    queryKey: ["memes", mood?.moodDescription],
+    queryFn: async () => {
+      const response = await fetch(`/api/memes/${encodeURIComponent(mood!.moodDescription)}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch memes");
+      }
+      return response.json();
+    },
+    enabled: !!mood?.moodDescription,
+  });
+
   const saveMoodMutation = useMutation({
     mutationFn: async (data: InsertMood) => {
       const response = await fetch("/api/mood", {
@@ -71,8 +92,9 @@ export default function Home() {
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (savedMood) => {
       queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
+      queryClient.invalidateQueries({ queryKey: ["memes", savedMood.moodDescription] });
       setIsDialogOpen(false);
       setMoodDescriptionInput("");
       toast({
@@ -173,9 +195,11 @@ export default function Home() {
     );
   }
 
+  const memes = memesData?.memes || [];
+
   return (
     <div className="min-h-screen flex flex-col p-6">
-      <div className="w-full max-w-3xl mx-auto space-y-8 animate-fade-in">
+      <div className="w-full max-w-4xl mx-auto space-y-8 animate-fade-in">
         
         {/* PRIMARY: Single Day Calendar Hero */}
         <div className="bg-card/80 backdrop-blur-sm rounded-3xl border border-border/50 shadow-2xl p-8 md:p-12">
@@ -287,6 +311,42 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        {/* Memes Section - Shows when mood is set */}
+        {mood?.moodDescription && (
+          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4">
+            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
+              Memes for "{mood.moodDescription}"
+            </h3>
+            
+            {isMemesLoading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : memes.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {memes.map((meme, index) => (
+                  <div
+                    key={index}
+                    className="rounded-lg overflow-hidden bg-background/50 border border-border/30"
+                    data-testid={`meme-image-${index}`}
+                  >
+                    <img
+                      src={meme.url}
+                      alt={meme.description || `Meme ${index + 1}`}
+                      className="w-full h-auto object-cover aspect-square"
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-muted-foreground py-4">
+                No memes found for this mood
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Delete Confirmation Dialog */}
