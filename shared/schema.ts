@@ -20,7 +20,8 @@ export type User = typeof users.$inferSelect;
 export const moodEntries = pgTable("mood_entries", {
   id: serial("id").primaryKey(),
   date: date("date").notNull().unique(),
-  mood: text("mood").notNull(),
+  moodEmoji: text("mood_emoji").notNull(),
+  moodText: text("mood_text").default(""),
   notes: text("notes").default(""),
 });
 

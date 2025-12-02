@@ -38,7 +38,8 @@ export async function registerRoutes(
       
       if (existingEntry) {
         const updated = await storage.updateMoodEntry(parsed.data.date, {
-          mood: parsed.data.mood,
+          moodEmoji: parsed.data.moodEmoji,
+          moodText: parsed.data.moodText,
           notes: parsed.data.notes,
         });
         return res.json(updated);

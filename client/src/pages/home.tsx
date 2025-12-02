@@ -15,11 +15,20 @@ import {
 import { toast } from "@/hooks/use-toast";
 import type { MoodEntry, InsertMoodEntry } from "@shared/schema";
 
+const MOODS = [
+  { emoji: "😊", label: "Amazing", value: "amazing" },
+  { emoji: "🙂", label: "Good", value: "good" },
+  { emoji: "😐", label: "Okay", value: "okay" },
+  { emoji: "😔", label: "Low", value: "low" },
+  { emoji: "😢", label: "Difficult", value: "difficult" },
+];
+
 export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [notes, setNotes] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [moodInput, setMoodInput] = useState("");
+  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
+  const [moodTextInput, setMoodTextInput] = useState("");
   const queryClient = useQueryClient();
 
   const dateString = format(currentDate, "yyyy-MM-dd");
@@ -71,7 +80,8 @@ export default function Home() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
       setIsDialogOpen(false);
-      setMoodInput("");
+      setSelectedEmoji(null);
+      setMoodTextInput("");
       toast({
         title: "Saved",
         description: "Your mood has been recorded.",
@@ -87,31 +97,32 @@ export default function Home() {
   });
 
   const handleSaveMood = () => {
-    if (!moodInput.trim()) {
+    if (!selectedEmoji) {
       toast({
-        title: "Please enter your mood",
-        description: "Mood cannot be empty.",
+        title: "Please select a mood",
+        description: "Choose an emoji that represents how you're feeling.",
         variant: "destructive",
       });
       return;
     }
-    if (moodInput.length > 20) {
+    if (moodTextInput.length > 20) {
       toast({
-        title: "Mood too long",
-        description: "Please keep your mood to 20 characters or less.",
+        title: "Text too long",
+        description: "Please keep your feeling to 20 characters or less.",
         variant: "destructive",
       });
       return;
     }
     saveMoodMutation.mutate({
       date: dateString,
-      mood: moodInput.trim(),
+      moodEmoji: selectedEmoji,
+      moodText: moodTextInput.trim(),
       notes: notes || moodEntry?.notes || "",
     });
   };
 
   const handleSaveNotes = () => {
-    if (!moodEntry?.mood) {
+    if (!moodEntry?.moodEmoji) {
       toast({
         title: "Set a mood first",
         description: "Please set your mood before saving notes.",
@@ -121,13 +132,15 @@ export default function Home() {
     }
     saveMoodMutation.mutate({
       date: dateString,
-      mood: moodEntry.mood,
+      moodEmoji: moodEntry.moodEmoji,
+      moodText: moodEntry.moodText || "",
       notes: notes,
     });
   };
 
   const openMoodDialog = () => {
-    setMoodInput(moodEntry?.mood || "");
+    setSelectedEmoji(moodEntry?.moodEmoji || null);
+    setMoodTextInput(moodEntry?.moodText || "");
     setIsDialogOpen(true);
   };
 
@@ -154,6 +167,8 @@ export default function Home() {
       </div>
     );
   }
+
+  const currentMoodData = MOODS.find(m => m.value === moodEntry?.moodEmoji);
 
   return (
     <div className="min-h-screen flex flex-col p-6">
@@ -228,14 +243,21 @@ export default function Home() {
               Mood
             </h3>
             
-            {moodEntry?.mood ? (
+            {moodEntry?.moodEmoji ? (
               <div className="space-y-3">
-                <p 
-                  className="text-2xl md:text-3xl font-serif text-foreground"
-                  data-testid="text-mood-display"
-                >
-                  {moodEntry.mood}
-                </p>
+                <div className="flex items-center gap-3">
+                  <span className="text-4xl">{currentMoodData?.emoji || moodEntry.moodEmoji}</span>
+                  <div>
+                    <p className="text-lg font-medium text-foreground">
+                      {currentMoodData?.label || moodEntry.moodEmoji}
+                    </p>
+                    {moodEntry.moodText && (
+                      <p className="text-sm text-muted-foreground" data-testid="text-mood-text">
+                        {moodEntry.moodText}
+                      </p>
+                    )}
+                  </div>
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -286,29 +308,59 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Mood Dialog */}
+      {/* Mood Dialog with Emoji Selection */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-xl font-serif text-center">
               How are you feeling today?
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
+          
+          <div className="space-y-6 py-4">
+            {/* Emoji Selection */}
+            <div className="grid grid-cols-5 gap-3">
+              {MOODS.map((mood) => (
+                <button
+                  key={mood.value}
+                  onClick={() => setSelectedEmoji(mood.value)}
+                  className={`
+                    flex flex-col items-center gap-2 p-4 rounded-xl
+                    transition-all duration-200 ease-out
+                    ${selectedEmoji === mood.value 
+                      ? 'bg-primary/20 ring-2 ring-primary scale-105' 
+                      : 'bg-muted/50 hover:bg-muted hover:scale-105'
+                    }
+                  `}
+                  data-testid={`button-emoji-${mood.value}`}
+                >
+                  <span className="text-3xl">{mood.emoji}</span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {mood.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Optional Text Input */}
             <div className="space-y-2">
+              <label className="text-sm text-muted-foreground">
+                Add a feeling (optional)
+              </label>
               <Input
                 placeholder="Enter your mood"
-                value={moodInput}
-                onChange={(e) => setMoodInput(e.target.value.slice(0, 20))}
+                value={moodTextInput}
+                onChange={(e) => setMoodTextInput(e.target.value.slice(0, 20))}
                 maxLength={20}
-                className="text-lg py-6 text-center"
-                data-testid="input-mood"
+                className="text-center"
+                data-testid="input-mood-text"
               />
-              <p className="text-sm text-muted-foreground text-right">
-                {moodInput.length}/20 characters
+              <p className="text-xs text-muted-foreground text-right">
+                {moodTextInput.length}/20 characters
               </p>
             </div>
           </div>
+
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
               variant="outline"
@@ -319,7 +371,7 @@ export default function Home() {
             </Button>
             <Button
               onClick={handleSaveMood}
-              disabled={saveMoodMutation.isPending || !moodInput.trim()}
+              disabled={saveMoodMutation.isPending || !selectedEmoji}
               data-testid="button-save-mood"
             >
               {saveMoodMutation.isPending ? "Saving..." : "Save"}
