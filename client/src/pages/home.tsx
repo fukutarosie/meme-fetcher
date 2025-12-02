@@ -23,9 +23,13 @@ export default function Home() {
   const dateString = format(currentDate, "yyyy-MM-dd");
   const displayDate = format(currentDate, "EEEE, MMMM d, yyyy");
   const startDate = new Date(2025, 10, 1); // November 1st, 2025
-  const dateRangeText = `${format(startDate, "MMMM do, yyyy")} to ${format(currentDate, "MMMM do, yyyy")}`;
+  const today = new Date();
+  const dateRangeText = `${format(startDate, "MMMM do, yyyy")} to ${format(today, "MMMM do, yyyy")}`;
+  
+  const isAtStartDate = format(currentDate, "yyyy-MM-dd") === format(startDate, "yyyy-MM-dd");
+  const isAtToday = format(currentDate, "yyyy-MM-dd") === format(today, "yyyy-MM-dd");
 
-  const { data: moodEntry, isLoading } = useQuery<MoodEntry>({
+  const { data: moodEntry, isPending, isFetching } = useQuery<MoodEntry | null>({
     queryKey: ["mood", dateString],
     queryFn: async () => {
       const response = await fetch(`/api/mood/${dateString}`);
@@ -110,7 +114,7 @@ export default function Home() {
     setNotes("");
   };
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">Loading...</div>
@@ -128,7 +132,8 @@ export default function Home() {
           <Button
             variant="outline"
             onClick={goToPreviousDay}
-            className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50"
+            disabled={isAtStartDate}
+            className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
             data-testid="button-prev-day"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -138,7 +143,8 @@ export default function Home() {
           <Button
             variant="outline"
             onClick={goToToday}
-            className="px-5 py-2 rounded-full border-border/50 hover:bg-accent/50"
+            disabled={isAtToday}
+            className="px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
             data-testid="button-today"
           >
             Today
@@ -147,7 +153,8 @@ export default function Home() {
           <Button
             variant="outline"
             onClick={goToNextDay}
-            className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50"
+            disabled={isAtToday}
+            className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
             data-testid="button-next-day"
           >
             Next Day
