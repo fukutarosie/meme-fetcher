@@ -52,5 +52,20 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/mood/:date", async (req, res) => {
+    try {
+      const { date } = req.params;
+      const deleted = await storage.deleteMoodEntry(date);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "No mood entry found for this date" });
+      }
+      
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   return httpServer;
 }

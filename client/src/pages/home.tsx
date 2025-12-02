@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,8 +10,19 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
 import type { MoodEntry, InsertMoodEntry } from "@shared/schema";
 
@@ -27,6 +38,7 @@ export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [notes, setNotes] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
   const [moodTextInput, setMoodTextInput] = useState("");
   const queryClient = useQueryClient();
@@ -95,6 +107,37 @@ export default function Home() {
       });
     },
   });
+
+  const deleteMoodMutation = useMutation({
+    mutationFn: async (date: string) => {
+      const response = await fetch(`/api/mood/${date}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete mood entry");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
+      setIsDeleteDialogOpen(false);
+      toast({
+        title: "Deleted",
+        description: "Your mood has been removed.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete your mood. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteMood = () => {
+    deleteMoodMutation.mutate(dateString);
+  };
 
   const handleSaveMood = () => {
     if (!selectedEmoji) {
@@ -258,16 +301,28 @@ export default function Home() {
                     )}
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={openMoodDialog}
-                  className="gap-1.5 text-muted-foreground hover:text-foreground p-0 h-auto"
-                  data-testid="button-edit-mood"
-                >
-                  <Pencil className="h-3 w-3" />
-                  Edit
-                </Button>
+                <div className="flex gap-3">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={openMoodDialog}
+                    className="gap-1.5 text-muted-foreground hover:text-foreground p-0 h-auto"
+                    data-testid="button-edit-mood"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    Edit
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsDeleteDialogOpen(true)}
+                    className="gap-1.5 text-destructive hover:text-destructive/80 p-0 h-auto"
+                    data-testid="button-delete-mood"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Delete
+                  </Button>
+                </div>
               </div>
             ) : (
               <Button
@@ -308,6 +363,28 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this mood?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove your mood entry for {displayDate}. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteMood}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-delete"
+            >
+              {deleteMoodMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Mood Dialog with Emoji Selection */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-lg">
@@ -315,6 +392,9 @@ export default function Home() {
             <DialogTitle className="text-xl font-serif text-center">
               How are you feeling today?
             </DialogTitle>
+            <DialogDescription className="text-center">
+              Select an emoji and optionally add a custom feeling
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-6 py-4">

@@ -10,6 +10,7 @@ export interface IStorage {
   getMoodEntryByDate(date: string): Promise<MoodEntry | undefined>;
   createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry>;
   updateMoodEntry(date: string, entry: Partial<InsertMoodEntry>): Promise<MoodEntry | undefined>;
+  deleteMoodEntry(date: string): Promise<boolean>;
 }
 
 export class DbStorage implements IStorage {
@@ -45,6 +46,14 @@ export class DbStorage implements IStorage {
       .where(eq(moodEntries.date, date))
       .returning();
     return updated;
+  }
+
+  async deleteMoodEntry(date: string): Promise<boolean> {
+    const result = await db
+      .delete(moodEntries)
+      .where(eq(moodEntries.date, date))
+      .returning();
+    return result.length > 0;
   }
 }
 
