@@ -65,6 +65,27 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/mood/:date/meme", async (req, res) => {
+    try {
+      const { date } = req.params;
+      const { selectedMemeUrl } = req.body;
+
+      if (typeof selectedMemeUrl !== 'string' && selectedMemeUrl !== null) {
+        return res.status(400).json({ error: "selectedMemeUrl must be a string or null" });
+      }
+
+      const updated = await storage.updateSelectedMeme(date, selectedMemeUrl);
+      
+      if (!updated) {
+        return res.status(404).json({ error: "No mood found for this date" });
+      }
+      
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get("/api/memes/:keyword", async (req, res) => {
     try {
       const { keyword } = req.params;

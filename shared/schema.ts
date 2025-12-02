@@ -21,12 +21,14 @@ export const moods = pgTable("moods", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   date: date("date").notNull().unique(),
   moodDescription: varchar("mood_description", { length: 20 }).notNull(),
+  selectedMemeUrl: text("selected_meme_url"),
 });
 
 export const insertMoodSchema = createInsertSchema(moods).omit({
   id: true,
 }).extend({
   moodDescription: z.string().min(1, "Mood description is required").max(20, "Mood description must be 20 characters or less"),
+  selectedMemeUrl: z.string().url().optional().nullable(),
 });
 
 export type InsertMood = z.infer<typeof insertMoodSchema>;

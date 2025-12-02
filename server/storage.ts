@@ -9,7 +9,8 @@ export interface IStorage {
   
   getMoodByDate(date: string): Promise<Mood | undefined>;
   createMood(mood: InsertMood): Promise<Mood>;
-  updateMood(date: string, moodDescription: string): Promise<Mood | undefined>;
+  updateMood(date: string, moodDescription: string, selectedMemeUrl?: string | null): Promise<Mood | undefined>;
+  updateSelectedMeme(date: string, selectedMemeUrl: string | null): Promise<Mood | undefined>;
   deleteMood(date: string): Promise<boolean>;
 }
 
@@ -39,10 +40,23 @@ export class DbStorage implements IStorage {
     return newMood;
   }
 
-  async updateMood(date: string, moodDescription: string): Promise<Mood | undefined> {
+  async updateMood(date: string, moodDescription: string, selectedMemeUrl?: string | null): Promise<Mood | undefined> {
+    const updateData: { moodDescription: string; selectedMemeUrl?: string | null } = { moodDescription };
+    if (selectedMemeUrl !== undefined) {
+      updateData.selectedMemeUrl = selectedMemeUrl;
+    }
     const [updated] = await db
       .update(moods)
-      .set({ moodDescription })
+      .set(updateData)
+      .where(eq(moods.date, date))
+      .returning();
+    return updated;
+  }
+
+  async updateSelectedMeme(date: string, selectedMemeUrl: string | null): Promise<Mood | undefined> {
+    const [updated] = await db
+      .update(moods)
+      .set({ selectedMemeUrl })
       .where(eq(moods.date, date))
       .returning();
     return updated;
