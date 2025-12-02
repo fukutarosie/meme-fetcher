@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
@@ -39,6 +39,8 @@ export default function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [moodDescriptionInput, setMoodDescriptionInput] = useState("");
+  const [selectedMemeIndex, setSelectedMemeIndex] = useState<number | null>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
   const dateString = format(currentDate, "yyyy-MM-dd");
@@ -79,6 +81,10 @@ export default function Home() {
     enabled: !!mood?.moodDescription,
   });
 
+  useEffect(() => {
+    setSelectedMemeIndex(null);
+  }, [mood?.moodDescription]);
+
   const saveMoodMutation = useMutation({
     mutationFn: async (data: InsertMood) => {
       const response = await fetch("/api/mood", {
@@ -97,6 +103,7 @@ export default function Home() {
       queryClient.invalidateQueries({ queryKey: ["memes", savedMood.moodDescription] });
       setIsDialogOpen(false);
       setMoodDescriptionInput("");
+      setSelectedMemeIndex(null);
       toast({
         title: "Saved",
         description: "Your mood has been recorded.",
@@ -124,6 +131,7 @@ export default function Home() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
       setIsDeleteDialogOpen(false);
+      setSelectedMemeIndex(null);
       toast({
         title: "Deleted",
         description: "Your mood has been removed.",
@@ -175,16 +183,29 @@ export default function Home() {
     const prev = new Date(currentDate);
     prev.setDate(prev.getDate() - 1);
     setCurrentDate(prev);
+    setSelectedMemeIndex(null);
   };
 
   const goToNextDay = () => {
     const next = new Date(currentDate);
     next.setDate(next.getDate() + 1);
     setCurrentDate(next);
+    setSelectedMemeIndex(null);
   };
 
   const goToToday = () => {
     setCurrentDate(new Date());
+    setSelectedMemeIndex(null);
+  };
+
+  const scrollCarousel = (direction: 'left' | 'right') => {
+    if (carouselRef.current) {
+      const scrollAmount = 200;
+      carouselRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
   };
 
   if (isPending) {
@@ -196,6 +217,7 @@ export default function Home() {
   }
 
   const memes = memesData?.memes || [];
+  const selectedMeme = selectedMemeIndex !== null ? memes[selectedMemeIndex] : null;
 
   return (
     <div className="min-h-screen flex flex-col p-6">
@@ -314,7 +336,7 @@ export default function Home() {
 
         {/* Memes Section - Shows when mood is set */}
         {mood?.moodDescription && (
-          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4">
+          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-6">
             <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
               Memes for "{mood.moodDescription}"
             </h3>
@@ -324,21 +346,86 @@ export default function Home() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
             ) : memes.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {memes.map((meme, index) => (
-                  <div
-                    key={index}
-                    className="rounded-lg overflow-hidden bg-background/50 border border-border/30"
-                    data-testid={`meme-image-${index}`}
+              <div className="space-y-6">
+                {/* Horizontal Scrolling Carousel */}
+                <div className="relative">
+                  {/* Left scroll button */}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => scrollCarousel('left')}
+                    className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-background/90 shadow-md border-border/50"
+                    data-testid="button-carousel-left"
                   >
-                    <img
-                      src={meme.url}
-                      alt={meme.description || `Meme ${index + 1}`}
-                      className="w-full h-auto object-cover aspect-square"
-                      loading="lazy"
-                    />
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+
+                  {/* Carousel container */}
+                  <div
+                    ref={carouselRef}
+                    className="flex gap-3 overflow-x-auto scrollbar-hide px-10 py-2 scroll-smooth"
+                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                  >
+                    {memes.map((meme, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedMemeIndex(index)}
+                        className={`
+                          flex-shrink-0 rounded-lg overflow-hidden transition-all duration-200
+                          ${selectedMemeIndex === index 
+                            ? 'ring-4 ring-primary ring-offset-2 ring-offset-background scale-105 shadow-lg' 
+                            : 'ring-1 ring-border/30 hover:ring-2 hover:ring-primary/50 hover:scale-102'
+                          }
+                        `}
+                        data-testid={`meme-thumbnail-${index}`}
+                      >
+                        <img
+                          src={meme.url}
+                          alt={meme.description || `Meme ${index + 1}`}
+                          className="w-20 h-20 object-cover"
+                          loading="lazy"
+                        />
+                      </button>
+                    ))}
                   </div>
-                ))}
+
+                  {/* Right scroll button */}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => scrollCarousel('right')}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-background/90 shadow-md border-border/50"
+                    data-testid="button-carousel-right"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {/* Selection indicator text */}
+                <p className="text-xs text-muted-foreground text-center">
+                  {selectedMemeIndex !== null 
+                    ? `Viewing meme ${selectedMemeIndex + 1} of ${memes.length}` 
+                    : 'Click a thumbnail to preview'}
+                </p>
+
+                {/* Full-size Preview Area */}
+                {selectedMeme && (
+                  <div className="bg-background/50 rounded-xl border border-border/30 p-4 space-y-3">
+                    <div className="flex justify-center">
+                      <img
+                        src={selectedMeme.url}
+                        alt={selectedMeme.description || 'Selected meme'}
+                        className="max-w-full max-h-[400px] rounded-lg object-contain shadow-lg"
+                        data-testid="meme-preview"
+                      />
+                    </div>
+                    {selectedMeme.description && (
+                      <p className="text-sm text-muted-foreground text-center italic" data-testid="meme-description">
+                        {selectedMeme.description}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <p className="text-center text-muted-foreground py-4">
