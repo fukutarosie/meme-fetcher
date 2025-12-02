@@ -52,13 +52,15 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-  --font-sans: 'Outfit', sans-serif;
+  --font-sans: 'Nunito', 'Quicksand', system-ui, sans-serif;
   --font-serif: 'Lora', serif;
   
-  --radius: 1rem;
+  --radius: 1.25rem;
   
-  --animate-fade-in: fade-in 0.5s ease-out;
-  --animate-slide-up: slide-up 0.5s ease-out;
+  --animate-fade-in: fade-in 0.25s ease-out;
+  --animate-slide-up: slide-up 0.25s ease-out;
+  --animate-scale-in: scale-in 0.2s ease-out;
+  --animate-glow: glow 3s ease-in-out infinite;
   
   @keyframes fade-in {
     0% { opacity: 0; }
@@ -66,98 +68,113 @@
   }
   
   @keyframes slide-up {
-    0% { transform: translateY(20px); opacity: 0; }
+    0% { transform: translateY(12px); opacity: 0; }
     100% { transform: translateY(0); opacity: 1; }
+  }
+  
+  @keyframes scale-in {
+    0% { transform: scale(0.96); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(255, 182, 193, 0.3); }
+    50% { box-shadow: 0 0 30px rgba(255, 182, 193, 0.5); }
   }
 }
 
-/* LIGHT MODE - Soft, Mindful Aesthetic */
+/* GHIBLI SOFT AFTERNOON - Cozy Cottage at 4pm */
 :root {
-  /* Soft off-white background */
-  --background: 30 20% 98%; 
-  --foreground: 240 10% 3.9%;
+  /* Buttercream - warm creamy background */
+  --background: 45 60% 96%;
+  --foreground: 25 30% 25%;
 
-  /* Clean white card */
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  /* Soft cream card with warmth */
+  --card: 45 50% 98%;
+  --card-foreground: 25 30% 20%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
+  --popover: 45 50% 99%;
+  --popover-foreground: 25 30% 20%;
 
-  /* Calming Lavender/Periwinkle as Primary */
-  --primary: 250 60% 65%;
+  /* Dusty Rose as Primary - gentle pink */
+  --primary: 350 45% 65%;
   --primary-foreground: 0 0% 100%;
 
-  /* Soft Gray for Secondary */
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
+  /* Soft Moss for Secondary - muted green */
+  --secondary: 95 25% 88%;
+  --secondary-foreground: 95 30% 25%;
 
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
+  /* Muted cream tones */
+  --muted: 40 30% 94%;
+  --muted-foreground: 25 15% 50%;
 
-  --accent: 250 60% 96%; /* Very light lavender for accents */
-  --accent-foreground: 240 5.9% 10%;
+  /* Sky Blue accent - soft afternoon sky */
+  --accent: 200 50% 92%;
+  --accent-foreground: 200 40% 30%;
 
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
+  /* Warm terracotta for destructive */
+  --destructive: 15 60% 55%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 250 60% 65%;
+  /* Soft warm borders */
+  --border: 35 25% 88%;
+  --input: 35 25% 90%;
+  --ring: 350 45% 65%;
 
-  --radius: 1rem;
+  --radius: 1.25rem;
 
-  /* Chart colors for mood tracking later */
-  --chart-1: 12 76% 61%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
+  /* Ghibli palette chart colors */
+  --chart-1: 350 45% 65%; /* dusty rose */
+  --chart-2: 95 35% 55%; /* soft moss */
+  --chart-3: 200 50% 60%; /* sky blue */
+  --chart-4: 45 70% 70%; /* buttercream gold */
+  --chart-5: 25 50% 45%; /* warm brown */
   
-  --sidebar: 0 0% 98%;
-  --sidebar-foreground: 240 5.3% 26.1%;
-  --sidebar-primary: 240 5.9% 10%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 240 4.8% 95.9%;
-  --sidebar-accent-foreground: 240 5.9% 10%;
-  --sidebar-border: 220 13% 91%;
-  --sidebar-ring: 217.2 91.2% 59.8%;
+  --sidebar: 45 50% 97%;
+  --sidebar-foreground: 25 30% 30%;
+  --sidebar-primary: 350 45% 60%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 95 25% 90%;
+  --sidebar-accent-foreground: 95 30% 25%;
+  --sidebar-border: 35 25% 88%;
+  --sidebar-ring: 350 45% 65%;
 }
 
 .dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 250 60% 65%;
-  --primary-foreground: 240 5.9% 10%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
+  /* Dark mode with warm evening tones */
+  --background: 25 20% 12%;
+  --foreground: 45 30% 90%;
+  --card: 25 18% 16%;
+  --card-foreground: 45 30% 92%;
+  --popover: 25 18% 14%;
+  --popover-foreground: 45 30% 92%;
+  --primary: 350 50% 70%;
+  --primary-foreground: 25 20% 10%;
+  --secondary: 95 20% 25%;
+  --secondary-foreground: 95 30% 85%;
+  --muted: 25 15% 20%;
+  --muted-foreground: 40 20% 60%;
+  --accent: 200 30% 25%;
+  --accent-foreground: 200 40% 85%;
+  --destructive: 15 50% 45%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
-  --chart-1: 220 70% 50%;
-  --chart-2: 160 60% 45%;
-  --chart-3: 30 80% 55%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 340 75% 55%;
+  --border: 25 15% 22%;
+  --input: 25 15% 22%;
+  --ring: 350 50% 70%;
+  --chart-1: 350 50% 65%;
+  --chart-2: 95 35% 50%;
+  --chart-3: 200 45% 55%;
+  --chart-4: 45 60% 60%;
+  --chart-5: 25 45% 50%;
   
-  --sidebar: 240 5.9% 10%;
-  --sidebar-foreground: 240 4.8% 95.9%;
-  --sidebar-primary: 224.3 76.3% 48%;
+  --sidebar: 25 18% 14%;
+  --sidebar-foreground: 45 25% 85%;
+  --sidebar-primary: 350 50% 65%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 3.7% 15.9%;
-  --sidebar-accent-foreground: 240 4.8% 95.9%;
-  --sidebar-border: 240 3.7% 15.9%;
-  --sidebar-ring: 217.2 91.2% 59.8%;
+  --sidebar-accent: 25 15% 20%;
+  --sidebar-accent-foreground: 45 25% 85%;
+  --sidebar-border: 25 15% 22%;
+  --sidebar-ring: 350 50% 70%;
 }
 
 @layer base {
@@ -166,14 +183,118 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    line-height: 1.75;
     background-image: 
-      radial-gradient(at 0% 0%, hsla(250, 60%, 90%, 0.3) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, hsla(330, 60%, 90%, 0.3) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, hsla(190, 60%, 90%, 0.3) 0px, transparent 50%);
+      radial-gradient(at 0% 0%, hsla(45, 80%, 92%, 0.6) 0px, transparent 50%),
+      radial-gradient(at 80% 20%, hsla(350, 60%, 92%, 0.4) 0px, transparent 40%),
+      radial-gradient(at 100% 100%, hsla(95, 50%, 90%, 0.5) 0px, transparent 50%),
+      radial-gradient(at 20% 80%, hsla(200, 60%, 92%, 0.4) 0px, transparent 40%);
     background-attachment: fixed;
   }
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-sans tracking-tight;
+    line-height: 1.4;
   }
+  
+  p {
+    line-height: 1.8;
+  }
+}
+
+/* Ghibli soft shadow glow effect */
+.ghibli-glow {
+  box-shadow: 
+    0 4px 20px rgba(255, 200, 180, 0.15),
+    0 8px 40px rgba(255, 182, 193, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Soft pastel card styling */
+.ghibli-card {
+  background: linear-gradient(
+    135deg,
+    hsl(45 50% 98%) 0%,
+    hsl(40 40% 97%) 50%,
+    hsl(350 30% 97%) 100%
+  );
+  box-shadow: 
+    0 2px 12px rgba(139, 119, 101, 0.08),
+    0 8px 32px rgba(255, 182, 193, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(139, 119, 101, 0.1);
+}
+
+/* Gentle hover scale */
+.ghibli-hover {
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+}
+
+.ghibli-hover:hover {
+  transform: scale(1.02);
+  box-shadow: 
+    0 6px 24px rgba(255, 200, 180, 0.2),
+    0 12px 48px rgba(255, 182, 193, 0.15);
+}
+
+/* Soft divider */
+.ghibli-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(139, 119, 101, 0.2) 20%,
+    rgba(255, 182, 193, 0.3) 50%,
+    rgba(139, 119, 101, 0.2) 80%,
+    transparent 100%
+  );
+}
+
+/* Animation utilities */
+.animate-fade-in-slow {
+  animation: fade-in 0.25s ease-out forwards;
+}
+
+.animate-scale-in-slow {
+  animation: scale-in 0.2s ease-out forwards;
+}
+
+/* Staggered fade-in for list items */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+
+/* Hand-drawn style borders */
+.hand-drawn {
+  border-radius: 12px 8px 14px 6px / 8px 12px 6px 14px;
+}
+
+/* Scrollbar styling for cozy feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(45 30% 94%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    hsl(350 35% 75%) 0%,
+    hsl(350 40% 70%) 100%
+  );
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    hsl(350 40% 70%) 0%,
+    hsl(350 45% 65%) 100%
+  );
 }
