@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { insertMoodSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
+const API_LEAGUE_KEY = process.env.API_LEAGUE_KEY;
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -59,6 +61,36 @@ export async function registerRoutes(
       
       res.json({ success: true });
     } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/memes/:keyword", async (req, res) => {
+    try {
+      const { keyword } = req.params;
+      
+      if (!API_LEAGUE_KEY) {
+        return res.status(500).json({ error: "API League key not configured" });
+      }
+
+      const url = `https://api.apileague.com/search-memes?keywords=${encodeURIComponent(keyword)}&number=20&media-type=image`;
+      
+      const response = await fetch(url, {
+        headers: {
+          "x-api-key": API_LEAGUE_KEY,
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("API League error:", errorText);
+        return res.status(response.status).json({ error: "Failed to fetch memes" });
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error: any) {
+      console.error("Memes fetch error:", error);
       res.status(500).json({ error: error.message });
     }
   });
