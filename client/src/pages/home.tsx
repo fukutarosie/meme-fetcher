@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Loader2, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,6 +40,7 @@ export default function Home() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [moodDescriptionInput, setMoodDescriptionInput] = useState("");
   const [selectedMemeIndex, setSelectedMemeIndex] = useState<number | null>(null);
+  const [isSelectingMeme, setIsSelectingMeme] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
@@ -78,12 +79,13 @@ export default function Home() {
       }
       return response.json();
     },
-    enabled: !!mood?.moodDescription,
+    enabled: !!mood?.moodDescription && isSelectingMeme,
   });
 
   useEffect(() => {
     setSelectedMemeIndex(null);
-  }, [mood?.moodDescription]);
+    setIsSelectingMeme(false);
+  }, [mood?.moodDescription, dateString]);
 
   const saveMoodMutation = useMutation({
     mutationFn: async (data: InsertMood) => {
@@ -118,6 +120,37 @@ export default function Home() {
     },
   });
 
+  const saveMemeMutation = useMutation({
+    mutationFn: async ({ date, memeUrl }: { date: string; memeUrl: string }) => {
+      const response = await fetch(`/api/mood/${date}/meme`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ selectedMemeUrl: memeUrl }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to save meme");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
+      setIsSelectingMeme(false);
+      setSelectedMemeIndex(null);
+      toast({
+        title: "Meme Saved",
+        description: "Your meme has been saved for this day.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteMoodMutation = useMutation({
     mutationFn: async (date: string) => {
       const response = await fetch(`/api/mood/${date}`, {
@@ -132,6 +165,7 @@ export default function Home() {
       queryClient.invalidateQueries({ queryKey: ["mood", dateString] });
       setIsDeleteDialogOpen(false);
       setSelectedMemeIndex(null);
+      setIsSelectingMeme(false);
       toast({
         title: "Deleted",
         description: "Your mood has been removed.",
@@ -174,9 +208,28 @@ export default function Home() {
     });
   };
 
+  const handleConfirmMeme = () => {
+    if (selectedMemeIndex !== null && memes[selectedMemeIndex]) {
+      saveMemeMutation.mutate({
+        date: dateString,
+        memeUrl: memes[selectedMemeIndex].url,
+      });
+    }
+  };
+
+  const handleCancelMemeSelection = () => {
+    setIsSelectingMeme(false);
+    setSelectedMemeIndex(null);
+  };
+
   const openMoodDialog = () => {
     setMoodDescriptionInput(mood?.moodDescription || "");
     setIsDialogOpen(true);
+  };
+
+  const openMemeSelector = () => {
+    setIsSelectingMeme(true);
+    setSelectedMemeIndex(null);
   };
 
   const goToPreviousDay = () => {
@@ -184,6 +237,7 @@ export default function Home() {
     prev.setDate(prev.getDate() - 1);
     setCurrentDate(prev);
     setSelectedMemeIndex(null);
+    setIsSelectingMeme(false);
   };
 
   const goToNextDay = () => {
@@ -191,11 +245,13 @@ export default function Home() {
     next.setDate(next.getDate() + 1);
     setCurrentDate(next);
     setSelectedMemeIndex(null);
+    setIsSelectingMeme(false);
   };
 
   const goToToday = () => {
     setCurrentDate(new Date());
     setSelectedMemeIndex(null);
+    setIsSelectingMeme(false);
   };
 
   const scrollCarousel = (direction: 'left' | 'right') => {
@@ -334,11 +390,60 @@ export default function Home() {
           )}
         </div>
 
-        {/* Memes Section - Shows when mood is set */}
-        {mood?.moodDescription && (
+        {/* Saved Meme Display - Shows when meme is already saved */}
+        {mood?.selectedMemeUrl && !isSelectingMeme && (
+          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4">
+            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
+              Today's Meme
+            </h3>
+            <div className="flex justify-center">
+              <img
+                src={mood.selectedMemeUrl}
+                alt="Selected meme"
+                className="max-w-full max-h-[400px] rounded-lg object-contain shadow-lg"
+                data-testid="saved-meme-image"
+              />
+            </div>
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openMemeSelector}
+                className="gap-1.5"
+                data-testid="button-change-meme"
+              >
+                <Pencil className="h-3 w-3" />
+                Change Meme
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Choose Meme Button - Shows when mood is set but no meme selected yet */}
+        {mood?.moodDescription && !mood?.selectedMemeUrl && !isSelectingMeme && (
+          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4 max-w-md mx-auto">
+            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
+              Choose a Meme
+            </h3>
+            <div className="text-center">
+              <Button
+                variant="secondary"
+                onClick={openMemeSelector}
+                className="gap-2"
+                data-testid="button-choose-meme"
+              >
+                <Plus className="h-4 w-4" />
+                Browse Memes
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Meme Selector - Shows when actively selecting a meme */}
+        {mood?.moodDescription && isSelectingMeme && (
           <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-6">
             <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">
-              Memes for "{mood.moodDescription}"
+              Select a Meme for "{mood.moodDescription}"
             </h3>
             
             {isMemesLoading ? (
@@ -404,8 +509,8 @@ export default function Home() {
                 {/* Selection indicator text */}
                 <p className="text-xs text-muted-foreground text-center">
                   {selectedMemeIndex !== null 
-                    ? `Viewing meme ${selectedMemeIndex + 1} of ${memes.length}` 
-                    : 'Click a thumbnail to preview'}
+                    ? `Selected meme ${selectedMemeIndex + 1} of ${memes.length}` 
+                    : 'Click a thumbnail to select'}
                 </p>
 
                 {/* Full-size Preview Area */}
@@ -426,11 +531,46 @@ export default function Home() {
                     )}
                   </div>
                 )}
+
+                {/* Confirm and Cancel Buttons */}
+                <div className="flex justify-center gap-4 pt-4 border-t border-border/30">
+                  <Button
+                    variant="outline"
+                    onClick={handleCancelMemeSelection}
+                    className="gap-2 px-6"
+                    data-testid="button-cancel-meme"
+                  >
+                    <X className="h-4 w-4" />
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleConfirmMeme}
+                    disabled={selectedMemeIndex === null || saveMemeMutation.isPending}
+                    className="gap-2 px-6"
+                    data-testid="button-confirm-meme"
+                  >
+                    <Check className="h-4 w-4" />
+                    {saveMemeMutation.isPending ? "Saving..." : "Confirm"}
+                  </Button>
+                </div>
               </div>
             ) : (
-              <p className="text-center text-muted-foreground py-4">
-                No memes found for this mood
-              </p>
+              <div className="space-y-4">
+                <p className="text-center text-muted-foreground py-4">
+                  No memes found for this mood
+                </p>
+                <div className="flex justify-center">
+                  <Button
+                    variant="outline"
+                    onClick={handleCancelMemeSelection}
+                    className="gap-2"
+                    data-testid="button-cancel-meme-empty"
+                  >
+                    <X className="h-4 w-4" />
+                    Close
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
         )}
