@@ -122,26 +122,26 @@ export default function Home() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-2xl space-y-12 animate-fade-in">
         
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-8">
           <Button
             variant="ghost"
             size="icon"
             onClick={goToPreviousDay}
-            className="h-12 w-12 rounded-full"
+            className="h-14 w-14 rounded-full hover:bg-accent/50"
             data-testid="button-prev-day"
           >
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronLeft className="h-7 w-7" />
           </Button>
 
-          <div className="text-center">
-            <h1 className="text-3xl md:text-4xl font-light tracking-tight text-foreground" data-testid="text-current-date">
+          <div className="text-center flex-1 px-4">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-medium tracking-tight text-foreground leading-tight" data-testid="text-current-date">
               {displayDate}
             </h1>
             {format(currentDate, "yyyy-MM-dd") !== format(new Date(), "yyyy-MM-dd") && (
               <Button
                 variant="link"
                 onClick={goToToday}
-                className="mt-2 text-primary"
+                className="mt-4 text-primary hover:text-primary/80 text-base"
                 data-testid="button-today"
               >
                 Back to Today
@@ -153,10 +153,10 @@ export default function Home() {
             variant="ghost"
             size="icon"
             onClick={goToNextDay}
-            className="h-12 w-12 rounded-full"
+            className="h-14 w-14 rounded-full hover:bg-accent/50"
             data-testid="button-next-day"
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="h-7 w-7" />
           </Button>
         </div>
 
