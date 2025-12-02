@@ -4,6 +4,10 @@ A beautiful daily mood tracking web application with a cozy Ghibli-inspired aest
 
 ![Mood Tracker](https://img.shields.io/badge/React-18-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-green)
 
+## Live Demo
+
+**[View Live App](https://daily-mood-view--jfs123.replit.app/)**
+
 ## Features
 
 - **Single-Day Calendar View** - Focus on one day at a time with a beautiful full-page display
