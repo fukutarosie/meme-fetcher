@@ -24,6 +24,9 @@ export default function Home() {
 
   const dateString = format(currentDate, "yyyy-MM-dd");
   const displayDate = format(currentDate, "EEEE, MMMM d, yyyy");
+  const dayOfWeek = format(currentDate, "EEEE");
+  const monthDay = format(currentDate, "MMMM d");
+  const year = format(currentDate, "yyyy");
   const startDate = new Date(2025, 10, 1); // November 1st, 2025
   const today = new Date();
   const dateRangeText = `${format(startDate, "MMMM do, yyyy")} to ${format(today, "MMMM do, yyyy")}`;
@@ -153,114 +156,141 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-2xl space-y-12 animate-fade-in">
+    <div className="min-h-screen flex flex-col p-6">
+      <div className="w-full max-w-3xl mx-auto space-y-8 animate-fade-in">
         
-        <div className="flex justify-center gap-3 mb-4">
-          <Button
-            variant="outline"
-            onClick={goToPreviousDay}
-            disabled={isAtStartDate}
-            className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
-            data-testid="button-prev-day"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous Day
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={goToToday}
-            disabled={isAtToday}
-            className="px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
-            data-testid="button-today"
-          >
-            Today
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={goToNextDay}
-            disabled={isAtToday}
-            className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
-            data-testid="button-next-day"
-          >
-            Next Day
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-
-        <div className="text-center space-y-3">
-          <p className="text-sm text-muted-foreground tracking-wide" data-testid="text-date-range">
+        {/* PRIMARY: Single Day Calendar Hero */}
+        <div className="bg-card/80 backdrop-blur-sm rounded-3xl border border-border/50 shadow-2xl p-8 md:p-12">
+          
+          {/* Date Range Context */}
+          <p className="text-sm text-muted-foreground text-center tracking-wide mb-6" data-testid="text-date-range">
             {dateRangeText}
           </p>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-medium tracking-tight text-foreground leading-tight" data-testid="text-current-date">
-            {displayDate}
-          </h1>
+
+          {/* Navigation Controls */}
+          <div className="flex justify-center gap-3 mb-8">
+            <Button
+              variant="outline"
+              onClick={goToPreviousDay}
+              disabled={isAtStartDate}
+              className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
+              data-testid="button-prev-day"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Previous Day
+            </Button>
+
+            <Button
+              variant="outline"
+              onClick={goToToday}
+              disabled={isAtToday}
+              className="px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
+              data-testid="button-today"
+            >
+              Today
+            </Button>
+
+            <Button
+              variant="outline"
+              onClick={goToNextDay}
+              disabled={isAtToday}
+              className="gap-2 px-5 py-2 rounded-full border-border/50 hover:bg-accent/50 disabled:opacity-40 disabled:cursor-not-allowed"
+              data-testid="button-next-day"
+            >
+              Next Day
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Main Date Display - Hero */}
+          <div className="text-center space-y-2">
+            <p className="text-2xl md:text-3xl font-light text-muted-foreground tracking-wide">
+              {dayOfWeek}
+            </p>
+            <h1 
+              className="text-6xl md:text-7xl lg:text-8xl font-serif font-medium tracking-tight text-foreground leading-none"
+              data-testid="text-current-date"
+            >
+              {monthDay}
+            </h1>
+            <p className="text-xl md:text-2xl font-light text-muted-foreground">
+              {year}
+            </p>
+          </div>
         </div>
 
-        <div className="text-center space-y-6">
-          {moodEntry?.mood ? (
-            <div className="space-y-4">
-              <p className="text-lg text-muted-foreground">Today's mood</p>
-              <h2 
-                className="text-5xl md:text-6xl lg:text-7xl font-serif font-medium text-primary"
-                data-testid="text-mood-display"
-              >
-                {moodEntry.mood}
-              </h2>
+        {/* SECONDARY: Supporting Cards */}
+        <div className="grid md:grid-cols-2 gap-6">
+          
+          {/* Mood Card - Secondary */}
+          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4">
+            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+              Mood
+            </h3>
+            
+            {moodEntry?.mood ? (
+              <div className="space-y-3">
+                <p 
+                  className="text-2xl md:text-3xl font-serif text-foreground"
+                  data-testid="text-mood-display"
+                >
+                  {moodEntry.mood}
+                </p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={openMoodDialog}
+                  className="gap-1.5 text-muted-foreground hover:text-foreground p-0 h-auto"
+                  data-testid="button-edit-mood"
+                >
+                  <Pencil className="h-3 w-3" />
+                  Edit
+                </Button>
+              </div>
+            ) : (
               <Button
-                variant="ghost"
+                variant="secondary"
                 onClick={openMoodDialog}
-                className="gap-2 text-muted-foreground hover:text-foreground"
-                data-testid="button-edit-mood"
-              >
-                <Pencil className="h-4 w-4" />
-                Edit mood
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <p className="text-lg text-muted-foreground">No mood set for this day</p>
-              <Button
-                onClick={openMoodDialog}
-                className="gap-2 px-8 py-6 text-lg rounded-full bg-primary hover:bg-primary/90"
+                className="gap-2"
                 data-testid="button-set-mood"
               >
-                <Plus className="h-5 w-5" />
-                Set Mood
+                <Plus className="h-4 w-4" />
+                Add Mood
               </Button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <div className="space-y-4 bg-card/50 backdrop-blur-sm p-8 rounded-3xl border border-border/50 shadow-xl">
-          <label htmlFor="notes" className="block text-lg font-serif text-foreground">
-            Notes & Reflections
-          </label>
-          <Textarea
-            id="notes"
-            placeholder="What's on your mind? Any thoughts about your day..."
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="min-h-[200px] resize-none bg-background/50 border-border/50 focus:border-primary text-base leading-relaxed"
-            data-testid="input-notes"
-          />
-          <Button
-            onClick={handleSaveNotes}
-            disabled={saveMoodMutation.isPending || !notes || notes === moodEntry?.notes}
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-            data-testid="button-save-notes"
-          >
-            {saveMoodMutation.isPending ? "Saving..." : "Save Notes"}
-          </Button>
+          {/* Notes Card - Secondary */}
+          <div className="bg-card/50 backdrop-blur-sm rounded-2xl border border-border/30 p-6 space-y-4">
+            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+              Notes & Reflections
+            </h3>
+            <Textarea
+              placeholder="What's on your mind?"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="min-h-[120px] resize-none bg-background/30 border-border/30 focus:border-primary/50 text-sm leading-relaxed"
+              data-testid="input-notes"
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleSaveNotes}
+              disabled={saveMoodMutation.isPending || !notes || notes === moodEntry?.notes}
+              className="w-full"
+              data-testid="button-save-notes"
+            >
+              {saveMoodMutation.isPending ? "Saving..." : "Save Notes"}
+            </Button>
+          </div>
         </div>
       </div>
 
+      {/* Mood Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-serif text-center">
+            <DialogTitle className="text-xl font-serif text-center">
               How are you feeling today?
             </DialogTitle>
           </DialogHeader>
