@@ -17,17 +17,17 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
-export const moodEntries = pgTable("mood_entries", {
-  id: serial("id").primaryKey(),
+export const moods = pgTable("moods", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   date: date("date").notNull().unique(),
-  moodEmoji: text("mood_emoji").notNull(),
-  moodText: text("mood_text").default(""),
-  notes: text("notes").default(""),
+  moodDescription: varchar("mood_description", { length: 20 }).notNull(),
 });
 
-export const insertMoodEntrySchema = createInsertSchema(moodEntries).omit({
+export const insertMoodSchema = createInsertSchema(moods).omit({
   id: true,
+}).extend({
+  moodDescription: z.string().min(1, "Mood description is required").max(20, "Mood description must be 20 characters or less"),
 });
 
-export type InsertMoodEntry = z.infer<typeof insertMoodEntrySchema>;
-export type MoodEntry = typeof moodEntries.$inferSelect;
+export type InsertMood = z.infer<typeof insertMoodSchema>;
+export type Mood = typeof moods.$inferSelect;

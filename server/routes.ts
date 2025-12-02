@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMoodEntrySchema } from "@shared/schema";
+import { insertMoodSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
 export async function registerRoutes(
@@ -12,13 +12,13 @@ export async function registerRoutes(
   app.get("/api/mood/:date", async (req, res) => {
     try {
       const { date } = req.params;
-      const entry = await storage.getMoodEntryByDate(date);
+      const mood = await storage.getMoodByDate(date);
       
-      if (!entry) {
-        return res.status(404).json({ error: "No mood entry found for this date" });
+      if (!mood) {
+        return res.status(404).json({ error: "No mood found for this date" });
       }
       
-      res.json(entry);
+      res.json(mood);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -26,7 +26,7 @@ export async function registerRoutes(
 
   app.post("/api/mood", async (req, res) => {
     try {
-      const parsed = insertMoodEntrySchema.safeParse(req.body);
+      const parsed = insertMoodSchema.safeParse(req.body);
       
       if (!parsed.success) {
         return res.status(400).json({ 
@@ -34,19 +34,15 @@ export async function registerRoutes(
         });
       }
 
-      const existingEntry = await storage.getMoodEntryByDate(parsed.data.date);
+      const existingMood = await storage.getMoodByDate(parsed.data.date);
       
-      if (existingEntry) {
-        const updated = await storage.updateMoodEntry(parsed.data.date, {
-          moodEmoji: parsed.data.moodEmoji,
-          moodText: parsed.data.moodText,
-          notes: parsed.data.notes,
-        });
+      if (existingMood) {
+        const updated = await storage.updateMood(parsed.data.date, parsed.data.moodDescription);
         return res.json(updated);
       }
 
-      const entry = await storage.createMoodEntry(parsed.data);
-      res.status(201).json(entry);
+      const mood = await storage.createMood(parsed.data);
+      res.status(201).json(mood);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -55,10 +51,10 @@ export async function registerRoutes(
   app.delete("/api/mood/:date", async (req, res) => {
     try {
       const { date } = req.params;
-      const deleted = await storage.deleteMoodEntry(date);
+      const deleted = await storage.deleteMood(date);
       
       if (!deleted) {
-        return res.status(404).json({ error: "No mood entry found for this date" });
+        return res.status(404).json({ error: "No mood found for this date" });
       }
       
       res.json({ success: true });

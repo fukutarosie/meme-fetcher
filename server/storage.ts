@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { users, moodEntries, type User, type InsertUser, type MoodEntry, type InsertMoodEntry } from "@shared/schema";
+import { users, moods, type User, type InsertUser, type Mood, type InsertMood } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {
@@ -7,10 +7,10 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  getMoodEntryByDate(date: string): Promise<MoodEntry | undefined>;
-  createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry>;
-  updateMoodEntry(date: string, entry: Partial<InsertMoodEntry>): Promise<MoodEntry | undefined>;
-  deleteMoodEntry(date: string): Promise<boolean>;
+  getMoodByDate(date: string): Promise<Mood | undefined>;
+  createMood(mood: InsertMood): Promise<Mood>;
+  updateMood(date: string, moodDescription: string): Promise<Mood | undefined>;
+  deleteMood(date: string): Promise<boolean>;
 }
 
 export class DbStorage implements IStorage {
@@ -29,29 +29,29 @@ export class DbStorage implements IStorage {
     return user;
   }
 
-  async getMoodEntryByDate(date: string): Promise<MoodEntry | undefined> {
-    const [entry] = await db.select().from(moodEntries).where(eq(moodEntries.date, date));
-    return entry;
+  async getMoodByDate(date: string): Promise<Mood | undefined> {
+    const [mood] = await db.select().from(moods).where(eq(moods.date, date));
+    return mood;
   }
 
-  async createMoodEntry(entry: InsertMoodEntry): Promise<MoodEntry> {
-    const [moodEntry] = await db.insert(moodEntries).values(entry).returning();
-    return moodEntry;
+  async createMood(mood: InsertMood): Promise<Mood> {
+    const [newMood] = await db.insert(moods).values(mood).returning();
+    return newMood;
   }
 
-  async updateMoodEntry(date: string, entry: Partial<InsertMoodEntry>): Promise<MoodEntry | undefined> {
+  async updateMood(date: string, moodDescription: string): Promise<Mood | undefined> {
     const [updated] = await db
-      .update(moodEntries)
-      .set(entry)
-      .where(eq(moodEntries.date, date))
+      .update(moods)
+      .set({ moodDescription })
+      .where(eq(moods.date, date))
       .returning();
     return updated;
   }
 
-  async deleteMoodEntry(date: string): Promise<boolean> {
+  async deleteMood(date: string): Promise<boolean> {
     const result = await db
-      .delete(moodEntries)
-      .where(eq(moodEntries.date, date))
+      .delete(moods)
+      .where(eq(moods.date, date))
       .returning();
     return result.length > 0;
   }
